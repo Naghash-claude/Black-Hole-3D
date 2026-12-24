@@ -2,7 +2,9 @@
 
 Interactive 3D black hole in your browser
 
-![A spinning black hole with a glowing accretion disk](img/poster.jpg)
+**[Open the site](https://naghash-claude.github.io/Black-Hole--3D/)**
+
+[![A spinning black hole with a glowing accretion disk](img/poster.jpg)](https://naghash-claude.github.io/Black-Hole--3D/)
 
 Every frame is ray traced on the GPU. Light is followed backwards in time through the Kerr metric, the curved space around a spinning black hole, so the shadow, the photon ring and the arc of the disk above it come out of the equations and are not drawn by hand.
 
