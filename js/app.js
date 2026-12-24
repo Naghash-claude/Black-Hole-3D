@@ -84,10 +84,11 @@
     if (k !== 'mag' && k !== 'drift') label();
   }
   function buildControls() {
-    $('controls').innerHTML = GROUPS.map(([t, list]) => `<fieldset><legend>${t}</legend>` + list.map(c => c.sw
+    const group = (t, html, open) => `<details name="set"${open ? ' open' : ''}><summary>${t}</summary><div>${html}</div></details>`;
+    $('controls').innerHTML = GROUPS.map(([t, list], i) => group(t, list.map(c => c.sw
       ? `<label class="row sw" for="c-${c.k}">${c.n}<input type="checkbox" role="switch" id="c-${c.k}"></label>`
-      : `<div class="row"><label for="c-${c.k}">${c.n}</label><output for="c-${c.k}" id="o-${c.k}"></output><input type="range" id="c-${c.k}" min="${c.log ? 0 : c.min}" max="${c.log ? 1 : c.max}" step="${c.log ? .002 : c.step}"></div>`).join('') + '</fieldset>').join('')
-      + `<fieldset><legend>Качество</legend><div class="seg">${Object.entries(QUAL).map(([k, q]) => `<label><input type="radio" name="q" id="q-${k}" value="${k}">${q.n}</label>`).join('')}</div><p class="note" id="qNote"></p></fieldset><button type="button" class="wide" id="bReset">Вернуть исходные настройки</button>`;
+      : `<div class="row"><label for="c-${c.k}">${c.n}</label><output for="c-${c.k}" id="o-${c.k}"></output><input type="range" id="c-${c.k}" min="${c.log ? 0 : c.min}" max="${c.log ? 1 : c.max}" step="${c.log ? .002 : c.step}"></div>`).join(''), !i)).join('')
+      + group('Качество', `<div class="seg" role="radiogroup" aria-label="Качество">${Object.entries(QUAL).map(([k, q]) => `<label><input type="radio" name="q" id="q-${k}" value="${k}">${q.n}</label>`).join('')}</div><p class="note" id="qNote"></p>`);
     GROUPS.forEach(([, l]) => l.forEach(c => {
       const e = $('c-' + c.k); rows[c.k] = { c, e, o: $('o-' + c.k) };
       e.addEventListener('input', () => { setVal(c.k, c.sw ? +e.checked : c.log ? c.min * (c.max / c.min) ** +e.value : +e.value); if (!c.sw) paint(c.k); });
@@ -140,7 +141,7 @@
     t.phi = cam.phi + Math.atan2(Math.sin(t.phi - cam.phi), Math.cos(t.phi - cam.phi));   // кратчайший поворот
     st.fly = { a: { ...cam }, b: t, t: 0, d: CALM ? .01 : sec, after }; st.vth = st.vph = 0; st.home = null;
   }
-  function setMass(m) { const o = [...$('mass').options].find(o => +o.value === m); if (!o) return; o.selected = true; st.mass = m; hud(); if (rows.speed) paint('speed'); }
+  function setMass(m) { const o = [...$('mass').options].find(o => +o.value === m); if (!o) return; o.selected = true; st.mass = m; $('whoName').textContent = o.dataset.n; $('whoMass').lastChild.textContent = o.dataset.m; hud(); if (rows.speed) paint('speed'); }
   function mark(id) { st.scene = id; document.querySelectorAll('#scenes button').forEach(b => b.setAttribute('aria-current', b.dataset.id === id)); }
   function go(id) {
     const s = SCENES.find(x => x.id === id);
@@ -151,8 +152,9 @@
     // Снимок M 87* сделан с настоящей дыры: на это время и масса её
     if (s.mass && !st.massWas) { st.massWas = st.mass; setMass(s.mass); } else if (!s.mass && st.massWas) { setMass(st.massWas); st.massWas = 0; }
     mark(id); syncAll(); fly(typeof s.cam === 'function' ? s.cam() : s.cam); hint(false);
-    const b = document.querySelector(`#scenes [data-id="${id}"]`), n = $('scenes'); if (b) n.scrollTo({ left: b.offsetLeft - n.clientWidth / 2 + b.offsetWidth / 2, behavior: 'smooth' });
+    centre(id, CALM ? 'auto' : 'smooth');
   }
+  function centre(id, behavior = 'auto') { const n = $('scenes'), b = n.querySelector(`[data-id="${id}"]`); if (b) n.scrollTo({ left: b.offsetLeft - n.clientWidth / 2 + b.offsetWidth / 2, behavior }); }
   function step(dt) {
     if (st.fly) {
       const f = st.fly; f.t = Math.min(1, f.t + dt / f.d);
@@ -234,7 +236,7 @@
     const mv = (x, y) => { st.fly = null; if (st.fall || cam.mag > 1.5) pan(-x * 40, -y * 40); else { cam.phi += x * s; cam.th = clamp(cam.th + y * s, .015, Math.PI - .015); mark(''); } first(); };
     if (k === 'arrowleft') mv(-1, 0); else if (k === 'arrowright') mv(1, 0); else if (k === 'arrowup') mv(0, -1); else if (k === 'arrowdown') mv(0, 1);
     else if (k === '+' || k === '=') zoomBy(-.14); else if (k === '-' || k === '_') zoomBy(.14);
-    else if (k === ' ' && e.target.tagName !== 'BUTTON') play(!st.play);
+    else if (k === ' ' && !/BUTTON|SUMMARY/.test(e.target.tagName)) play(!st.play);
     else if (k === 'h' || k === 'р') clean(); else if (k === 'l' || k === 'д') labels(!st.labels); else if (k === 'm' || k === 'ь') sound();
     else if (k === 'f' || k === 'а') full(); else if (k === 's' || k === 'ы') shot(); else if (k === 'g' || k === 'п') { p.grid = +!p.grid; syncAll(); }
     else if (k >= '1' && k <= String(SCENES.length)) go(SCENES[k - 1].id);
@@ -244,7 +246,10 @@
 
   // ---------- Кнопки ----------
   const play = on => { st.play = on; if (on && !p.speed) { p.speed = 7; paint('speed'); } const b = $('bPlay'); b.classList.toggle('paused', !on); b.title = on ? 'Остановить время (пробел)' : 'Пустить время (пробел)'; b.setAttribute('aria-label', on ? 'Остановить время' : 'Пустить время'); };
-  const panel = on => { $('panel').hidden = !on; $('bPanel').setAttribute('aria-expanded', on); if (on) { syncAll(); hint(false); } };
+  const panel = on => {
+    if (!on && $('panel').contains(document.activeElement)) $('bPanel').focus({ preventScroll: true });
+    const t = on ? 'Закрыть меню' : 'Меню и настройки'; $('panel').hidden = !on; $('bPanel').setAttribute('aria-expanded', on); $('bPanel').title = t; $('bPanel').setAttribute('aria-label', t); if (on) { syncAll(); if (R) note(); hint(false); }
+  };
   function clean() { const on = body.classList.toggle('clean'); if (on) { panel(false); say('Нажмите на экран или H, чтобы вернуть кнопки', 2600); setTimeout(() => cv.addEventListener('pointerup', function f() { if (!body.classList.contains('clean')) return cv.removeEventListener('pointerup', f); if (tap) { body.classList.remove('clean'); cv.removeEventListener('pointerup', f); } }), 50); } }
   const fullOn = document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen; if (!fullOn) $('bFull').hidden = true;   // iPhone полный экран страницам не даёт
   async function full() {
@@ -252,6 +257,13 @@
   }
   const hint = on => $('hint').classList.toggle('on', on);
   let sayT = 0; function say(t, ms = 3200) { const e = $('say'); e.textContent = t; e.classList.add('on'); clearTimeout(sayT); sayT = setTimeout(() => e.classList.remove('on'), ms); }
+
+  // ---------- Тишина: когда на дыру просто смотрят, кнопки гаснут, и любое движение их возвращает ----------
+  const HOVER = matchMedia('(hover:hover)').matches; let idleT = 0;
+  const busy = () => !ready || body.classList.contains('booting') || body.classList.contains('falling') || !$('panel').hidden || $('shot').open || st.labels || ptr.size
+    || (HOVER && document.querySelector('#top>:hover,#dock>:hover,#lens:hover')) || document.querySelector('#top :focus-visible,#dock :focus-visible,#lens :focus-visible');
+  function wake(ms = 7000) { body.classList.remove('idle'); clearTimeout(idleT); if (!CALM) idleT = setTimeout(() => busy() ? wake() : body.classList.add('idle'), ms); }
+  for (const t of ['pointermove', 'pointerdown', 'wheel', 'keydown', 'focusin']) addEventListener(t, () => wake(), { capture: true, passive: true });
 
   // ---------- Падение ----------
   function startFall() {
@@ -311,15 +323,18 @@
       if (b && cam.r > 12) add(scr(b, c), -1, 'Кольцо Эйнштейна', 'Небо позади дыры, растянутое её притяжением в круг'); }
     place(out, W, H);
   }
+  // Верх видимой части нижнего ряда
+  const dockTop = () => Math.min(...['hud', 'scenes', 'bFall'].map(id => $(id).getBoundingClientRect()).filter(b => b.height).map(b => b.top), innerHeight);
+  const dockVar = () => body.style.setProperty('--dock', innerHeight - dockTop() + 'px');   // над ним стоят подсказка и телескоп
   function place(list, W, H) {
     let back = '', svg = '';
     if (W < 600) { // узкий экран: номера на картинке, расшифровка под ней
       list.sort((a, b) => a.pt[1] - b.pt[1] || a.pt[0] - b.pt[0]);
       list.forEach((l, i) => svg += `<circle class="no" cx="${l.pt[0]}" cy="${l.pt[1]}" r="10"/><text x="${l.pt[0]}" y="${l.pt[1] + 4.5}">${i + 1}</text>`);
-      $('labels').innerHTML = `<ol style="bottom:${H - $('hud').getBoundingClientRect().top + 10}px">${list.map(l => `<li>${l.h}</li>`).join('')}</ol>`; $('lines').innerHTML = svg; return;
+      $('labels').innerHTML = `<ol style="bottom:${H - dockTop() + 8}px">${list.map(l => `<li>${l.h}</li>`).join('')}</ol>`; $('lines').innerHTML = svg; return;
     }
     // Широкий экран: подписи по краям на тёмных плашках, к точкам тянутся выноски
-    const low = H < 640, w = 236, g = Math.max(20, W * .02), gap = low ? 6 : 12, bot = H - $('dock').offsetHeight + 34;
+    const low = H < 640, w = 236, g = Math.max(20, W * .02), gap = low ? 6 : 12, bot = dockTop() - 8;
     $('labels').innerHTML = list.map(l => `<div class="lb" style="${low ? 'max-' : ''}width:${w}px"><b>${l.h}</b>${low ? '' : l.txt}</div>`).join('');
     const el = [...$('labels').children], name = $('name').getBoundingClientRect(), tools = $('tools').getBoundingClientRect();
     for (const s of [-1, 1]) {
@@ -391,7 +406,7 @@
   };
   function layout() {
     if (!R || shotting) return; const q = QUAL[st.quality], w = innerWidth, h = innerHeight, d = Math.min(devicePixelRatio || 1, q.dpr, Math.sqrt(q.px / (w * h))) * tune.dpr;
-    R.resize(Math.round(w * d), Math.round(h * d), q.fixed ? 1 : Math.min(tune.s, q.max)); label.at = 0;
+    R.resize(Math.round(w * d), Math.round(h * d), q.fixed ? 1 : Math.min(tune.s, q.max)); label.at = 0; dockVar();
     if (!$('panel').hidden) note();
   }
   const note = () => $('qNote').textContent = `Экран ${R.out[0]} × ${R.out[1]}, лучей за кадр ${num(R.res[0] * R.res[1])}`;
@@ -439,8 +454,8 @@
     $('scenes').innerHTML = SCENES.map((s, i) => `<button type="button" data-id="${s.id}" title="Клавиша ${i + 1}">${s.name}</button>`).join('');
     $('scenes').addEventListener('click', e => { const b = e.target.closest('button'); if (b) go(b.dataset.id); });
     $('bFall').onclick = () => body.classList.contains('falling') ? endFall() : startFall();
-    mark(st.scene); if (!document.fullscreenEnabled) $('bFull').hidden = true;
-    $('bPlay').onclick = () => play(!st.play); $('bLabels').onclick = () => labels(!st.labels); $('bSound').onclick = sound; $('bShot').onclick = shot; $('bFull').onclick = full; $('bHide').onclick = clean;
+    mark(st.scene); centre(st.scene || 'main'); document.fonts?.ready.then(() => { centre(st.scene || 'main'); dockVar(); }); if (!document.fullscreenEnabled) $('bFull').hidden = true;
+    $('bPlay').onclick = () => play(!st.play); $('bLabels').onclick = () => { panel(false); labels(!st.labels); }; $('bSound').onclick = sound; $('bShot').onclick = () => { panel(false); shot(); }; $('bFull').onclick = full; $('bHide').onclick = clean;
     $('bPanel').onclick = () => panel($('panel').hidden); $('bClose').onclick = () => panel(false); $('bLens').onclick = unscope;
     $('mass').addEventListener('change', e => { st.massWas = 0; setMass(+e.target.value); save(); });
     play(st.play);
@@ -463,13 +478,13 @@
       R.setStars(Sky.build(s ? Sky.unpack(s.data, s.count) : Sky.random(30000))); prog('Готово', 1);
       layout(); ready = true; hud(); syncAll(); requestAnimationFrame(loop);
       while (frameNo < 3) await wait(40);
-      cv.classList.add('on'); $('load').classList.add('off'); body.classList.remove('booting');
+      cv.classList.add('on'); $('load').classList.add('off'); body.classList.remove('booting'); dockVar(); wake(14000);
       if (soft) say('Страница работает без видеокарты, поэтому медленно. Включите аппаратное ускорение в браузере', 7000);
       setTimeout(() => $('poster').remove(), 1500); setTimeout(() => { if (!st.touched && !st.fall) hint(true); setTimeout(() => hint(false), 9000); }, 1400);
       setTimeout(() => R.wantJets(), 2500);
     } catch (e) { console.error(e); fail('Не получилось запустить рендер на этой видеокарте, показана неподвижная картинка.'); }
   }
-  addEventListener('resize', () => layout());
+  addEventListener('resize', () => { layout(); centre(st.scene); });
   document.addEventListener('visibilitychange', () => { last = 0; tune.t = 0; });
   // Доступ для проверок и любопытных
   window.BH = { st, cam, p, go, fly, label, labels, panel, scope, startFall, tune, layout, get R() { return R; }, get ready() { return ready; } };

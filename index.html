@@ -21,37 +21,41 @@
 
 <header id="top">
   <div id="name">
-    <h1>Чёрная дыра</h1>
-    <label class="pick"><span class="sr">Какая чёрная дыра</span>
-      <select id="mass">
-        <option value="21.2">Лебедь X‑1, 21 масса Солнца</option>
-        <option value="4.3e6" selected>Стрелец A*, 4,3 млн масс Солнца</option>
-        <option value="6.5e9">M 87*, 6,5 млрд масс Солнца</option>
-        <option value="4e10">TON 618, около 40 млрд масс Солнца</option>
-      </select>
-    </label>
+    <h1><span id="whoName">Стрелец A*</span><svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1.500 1.500 6 6l4.500-4.500"/></svg></h1>
+    <p id="whoMass"><span>Чёрная дыра, </span><b>4,3 млн масс Солнца</b></p>
+    <select id="mass" aria-label="Какая чёрная дыра">
+      <option value="21.2" data-n="Лебедь X‑1" data-m="21 масса Солнца">Лебедь X‑1, 21 масса Солнца</option>
+      <option value="4.3e6" data-n="Стрелец A*" data-m="4,3 млн масс Солнца" selected>Стрелец A*, 4,3 млн масс Солнца</option>
+      <option value="6.5e9" data-n="M 87*" data-m="6,5 млрд масс Солнца">M 87*, 6,5 млрд масс Солнца</option>
+      <option value="4e10" data-n="TON 618" data-m="около 40 млрд масс Солнца">TON 618, около 40 млрд масс Солнца</option>
+    </select>
   </div>
   <nav id="tools" aria-label="Инструменты">
-    <button id="bPlay" type="button" title="Остановить время (пробел)" aria-label="Остановить время"><svg viewBox="0 0 24 24"><path class="i-pause" d="M8 5v14M16 5v14"/><path class="i-play" d="M8 5l11 7-11 7z"/></svg></button>
-    <button id="bLabels" type="button" title="Подписи: что здесь что (L)" aria-label="Подписи" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 5h16v10H12l-5 4v-4H4zM8 9h8M8 12h5"/></svg></button>
-    <button id="bSound" type="button" title="Звук (M)" aria-label="Звук" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 6v12l-4.500-3.500H4z"/><path class="i-on" d="M15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/><path class="i-off" d="M16 10l4 4M20 10l-4 4"/></svg></button>
-    <button id="bShot" type="button" title="Снимок в высоком качестве (S)" aria-label="Снимок в высоком качестве"><svg viewBox="0 0 24 24"><path d="M4 8h3.500L9 5.500h6L16.500 8H20v11H4z"/><circle cx="12" cy="13.200" r="3.300"/></svg></button>
-    <button id="bFull" type="button" title="На весь экран (F)" aria-label="На весь экран"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
-    <button id="bHide" type="button" title="Спрятать интерфейс (H)" aria-label="Спрятать интерфейс"><svg viewBox="0 0 24 24"><path d="M3 12s3.500-6 9-6 9 6 9 6-3.500 6-9 6-9-6-9-6z"/><circle cx="12" cy="12" r="2.600"/><path d="M5 19L19 5"/></svg></button>
-    <button id="bPanel" type="button" title="Настройки" aria-label="Настройки" aria-expanded="false" aria-controls="panel"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h11M19 17h1"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="17" r="2"/></svg></button>
+    <button id="bPlay" type="button" title="Остановить время (пробел)" aria-label="Остановить время"><svg viewBox="0 0 24 24"><path class="i-pause" d="M9 6v12M15 6v12"/><path class="i-play" d="M8.500 5.500l10 6.500-10 6.500z"/></svg></button>
+    <button id="bPanel" type="button" title="Меню и настройки" aria-label="Меню и настройки" aria-expanded="false" aria-controls="panel"><svg viewBox="0 0 24 24"><path class="i-menu" d="M4.500 9h15M4.500 15h15"/><path class="i-close" d="M6 6l12 12M18 6L6 18"/></svg></button>
   </nav>
 </header>
 
-<aside id="panel" aria-label="Настройки" hidden>
-  <div id="panelHead"><h2>Настройки</h2><button id="bClose" type="button" aria-label="Закрыть настройки"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+<aside id="panel" aria-label="Меню и настройки" hidden>
+  <button id="bClose" type="button" aria-label="Закрыть меню"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <div id="acts">
+    <button id="bLabels" type="button" title="Подписи: что здесь что (L)" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 5h16v10.500H12l-5 4v-4H4zM8 9h8M8 12h5"/></svg>Подписи</button>
+    <button id="bSound" type="button" title="Звук (M)" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 9.500h3.500L12 6v12l-4.500-3.500H4z"/><path class="i-on" d="M15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/><path class="i-off" d="M16 10l4 4M20 10l-4 4"/></svg>Звук</button>
+    <button id="bShot" type="button" title="Снимок в высоком качестве (S)"><svg viewBox="0 0 24 24"><path d="M4 8h3.500L9 5.500h6L16.500 8H20v11H4z"/><circle cx="12" cy="13.200" r="3.300"/></svg>Снимок</button>
+    <button id="bFull" type="button" title="На весь экран (F)"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>Экран</button>
+    <button id="bHide" type="button" title="Спрятать интерфейс (H)"><svg viewBox="0 0 24 24"><path d="M3 12s3.500-6 9-6 9 6 9 6-3.500 6-9 6-9-6-9-6z"/><circle cx="12" cy="12" r="2.600"/><path d="M5 19L19 5"/></svg>Скрыть</button>
+  </div>
   <div id="controls"></div>
   <details id="about">
     <summary>Как это посчитано</summary>
-    <p>Для каждой точки экрана луч света прослеживается назад во времени по точным уравнениям движения в метрике Керра, то есть в пространстве вокруг вращающейся чёрной дыры. Тень, арка над ней, фотонное кольцо и кольцо Эйнштейна не нарисованы: они получаются из уравнений сами.</p>
-    <p>Газ движется по круговым орбитам, а за последней устойчивой орбитой падает внутрь по спирали. Его цвет соответствует нагретому телу с поправкой на эффект Доплера и гравитационное красное смещение. Узор турбулентности вычислен, а не снят телескопом: настоящих снимков такой чёткости не существует.</p>
-    <p>По умолчанию эффект Доплера ослаблен, чтобы была видна и удаляющаяся сторона диска. Физически точное значение: 100 %.</p>
-    <p id="credits">Звёзды: 117 930 настоящих, <a href="https://codeberg.org/astronexus/hyg">каталог HYG 4.1</a> (CC BY‑SA 4.0). <span id="mwCredit">Млечный Путь: NASA/Goddard Space Flight Center Scientific Visualization Studio, <a href="https://svs.gsfc.nasa.gov/4851">Deep Star Maps 2020</a>; данные Gaia DR2: ESA/Gaia/DPAC.</span></p>
+    <div>
+      <p>Для каждой точки экрана луч света прослеживается назад во времени по точным уравнениям движения в метрике Керра, то есть в пространстве вокруг вращающейся чёрной дыры. Тень, арка над ней, фотонное кольцо и кольцо Эйнштейна не нарисованы: они получаются из уравнений сами.</p>
+      <p>Газ движется по круговым орбитам, а за последней устойчивой орбитой падает внутрь по спирали. Его цвет соответствует нагретому телу с поправкой на эффект Доплера и гравитационное красное смещение. Узор турбулентности вычислен, а не снят телескопом: настоящих снимков такой чёткости не существует.</p>
+      <p>По умолчанию эффект Доплера ослаблен, чтобы была видна и удаляющаяся сторона диска. Физически точное значение: 100 %.</p>
+      <p id="credits">Звёзды: 117 930 настоящих, <a href="https://codeberg.org/astronexus/hyg">каталог HYG 4.1</a> (CC BY‑SA 4.0). <span id="mwCredit">Млечный Путь: NASA/Goddard Space Flight Center Scientific Visualization Studio, <a href="https://svs.gsfc.nasa.gov/4851">Deep Star Maps 2020</a>; данные Gaia DR2: ESA/Gaia/DPAC.</span></p>
+    </div>
   </details>
+  <button type="button" id="bReset">Вернуть исходные настройки</button>
 </aside>
 
 <div id="lens" hidden><span>Телескоп <b id="lensX">×1</b></span><button id="bLens" type="button">Обычный вид</button></div>
@@ -74,7 +78,7 @@
   <p id="shotText">Готовлю снимок</p>
   <i><b id="shotBar"></b></i>
   <img id="shotImg" alt="Снимок чёрной дыры" hidden>
-  <div><button id="bSave" type="button" hidden>Сохранить PNG</button><button id="bShotClose" type="button">Закрыть</button></div>
+  <div><button id="bShotClose" type="button">Закрыть</button><button id="bSave" type="button" hidden>Сохранить PNG</button></div>
 </dialog>
 
 <script src="js/physics.js"></script>
