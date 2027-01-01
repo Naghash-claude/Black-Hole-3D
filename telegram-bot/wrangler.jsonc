@@ -1,0 +1,17 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "duo-games-bot",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-12-17",
+  "workers_dev": true,
+  "preview_urls": false,
+  // каждый чат — отдельный объект со своей базой SQLite, этого хватает бесплатного тарифа
+  "durable_objects": { "bindings": [{ "name": "CHAT", "class_name": "ChatRoom" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["ChatRoom"] }],
+  "observability": {
+    "enabled": true,
+    "logs": { "enabled": true },
+    // трассировка записывает адреса запросов, а в адресах Telegram стоит токен бота
+    "traces": { "enabled": false }
+  }
+}
