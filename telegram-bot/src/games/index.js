@@ -1,4 +1,5 @@
 /* Все игры в том порядке, в каком они стоят в меню. Ключ — команда и id в кнопках. */
+import { wordle } from './wordle.js';
 import { ttt, ttt2, five, four } from './lines.js';
 import { checkers } from './checkers.js';
 import { chess } from './chess.js';
@@ -15,5 +16,5 @@ import { dots } from './dots.js';
 import { sports } from './sports.js';
 
 export const GAMES = {
-  ttt, ttt2, five, four, checkers, chess, battleship, reversi, durak, rps, words, quiz, bulls, memory, mines, dots, sports
+  wordle, ttt, ttt2, five, four, checkers, chess, battleship, reversi, durak, rps, words, quiz, bulls, memory, mines, dots, sports
 };

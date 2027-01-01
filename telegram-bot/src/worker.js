@@ -55,8 +55,8 @@ code{background:#8883;padding:.1em .35em;border-radius:.3em;overflow-wrap:anywhe
 
 const HOW = `<ol>
 <li>В Telegram откройте <a href="https://t.me/BotFather">@BotFather</a>, отправьте <code>/newbot</code> и придумайте имя. Он пришлёт токен.
-<li>В <a href="https://dash.cloudflare.com/?to=/:account/workers-and-pages">панели Cloudflare</a> откройте <b>duo-games-bot → Settings → Variables and Secrets → Add</b>.
-Тип <b>Secret</b>, имя <code>BOT_TOKEN</code>, значение — токен. Нажмите <b>Deploy</b>.
+<li>В <a href="https://dash.cloudflare.com/?to=/:account/workers-and-pages">панели Cloudflare</a> откройте <b>duo-games-bot → Settings → Runtime variables and secrets → + Add variable</b>.
+В поле <b>Key</b> впишите <code>BOT_TOKEN</code>, в <b>Value</b> вставьте токен, отметьте <b>Secret</b> и нажмите <b>Add variable and deploy</b>.
 <li>Обновите эту страницу.
 </ol>`;
 

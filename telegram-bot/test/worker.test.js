@@ -51,6 +51,7 @@ async function until(tg, ok, what, ms = 8000) {
 }
 const group = { id: -42, type: 'group' };
 const message = (tg, from, text, chat = group) => ({ update_id: 1, message: { message_id: ++tg.mid, chat, from, text } });
+function reply(tg, from, text, m) { const u = message(tg, from, text); u.message.reply_to_message = { message_id: m.message_id, chat: group }; return u; }
 function press(tg, from, key, m = tg.last(), chat = group) {
   const k = m.reply_markup.inline_keyboard.flat().find(k => k.text === `${key}` || k.callback_data?.endsWith(`:${key}`));
   return { update_id: 1, callback_query: { id: `q${++tg.mid}`, from, data: k.callback_data, message: { message_id: m.message_id, chat } } };
@@ -155,5 +156,26 @@ test('переезд группы в супергруппу', async () => {
   const who = tg.text().match(/Ход: (\S+)/)[1] === 'Аня' ? ANN : BOB;
   await w.post(press(tg, who, 4, tg.last(), big));
   await until(tg, () => tg.last().edits, 'ход в новом чате');
+  await w.stop();
+});
+
+test('вордли: ответы словами и оба словаря в настоящем движке', async () => {
+  const tg = new Telegram(), w = await launch(tg, TOKEN);
+  await w.get('/setup');
+  for (const [lang, go, turn, unknown, no, word] of [['🇷🇺 Русский', 'Начать', /Ход: (\S+)/, 'шарык', /нет в словаре/, 'ГОРОД'], ['🇦🇲 Հայերեն', 'Սկսել', /Հերթը՝ (\S+)/, 'արևաա', /բառարանում չկա/, 'ԵՐԵԽԱ']]) {
+    await w.post(message(tg, ANN, '/wordle'));
+    await until(tg, () => tg.last()?.text.includes('⚙️'), 'сбор');
+    await w.post(press(tg, ANN, lang));
+    await w.post(press(tg, BOB, '_join'));
+    await until(tg, () => tg.last().reply_markup.inline_keyboard.flat().some(k => k.text.includes(go)), 'можно начинать');
+    await w.post(press(tg, ANN, '_go'));
+    await until(tg, () => turn.test(tg.text()), 'доска');
+    const board = tg.last(), who = tg.text().match(turn)[1] === 'Аня' ? ANN : BOB;
+    await w.post(reply(tg, who, unknown, board));
+    await until(tg, () => no.test(tg.text()), 'слова нет');
+    await w.post(reply(tg, who, word.toLowerCase(), board));
+    const row = m => m.reply_markup?.inline_keyboard.find(r => r.length === 5)?.map(k => k.text).join('');
+    await until(tg, () => [...tg.msgs.values()].some(m => row(m) === word), 'слово на доске');
+  }
   await w.stop();
 });
